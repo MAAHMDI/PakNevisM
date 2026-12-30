@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پاک‌نویس | ویرایش فارسی</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ec;color:#173c36;font:17px/1.9 Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:5vh 5%}h1{font-size:38px;margin:0}small{color:#48685f}
+section{margin:16px 0;background:white;border-radius:20px;padding:18px;border:1px solid #d5ded6}
+textarea{width:100%;resize:vertical;font:inherit;color:inherit;border:0;padding:8px 0;background:transparent}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+button,select{font:inherit;border:0;border-radius:12px;padding:6px 14px;background:#dcece3;color:inherit;cursor:pointer}
+#copy{background:#096457;color:white}input{accent-color:#096457;width:18px;height:18px}#status{color:#096457}
+</style>
+<main>
+<header><h1>پاک‌نویس</h1><small>● پردازش روی دستگاه شما</small></header>
+ویرایش سریع متن فارسی
+<section><header><label for="src">متن شما</label><button id="sample">متن نمونه</button></header>
+<textarea id="src" rows="4" placeholder="اینجا بنویسید یا متن را بچسبانید…"></textarea>
+<footer><small id="count"></small><button id="clear">پاک کردن</button></footer></section>
+<nav><label><input id="letters" type="checkbox" checked>ی و ک فارسی</label>
+<label><input id="spaces" type="checkbox" checked>حذف فاصله‌های اضافه</label>
+<select id="digits" aria-label="نوع ارقام"><option value="fa">۱۲۳ فارسی</option><option value="en">123 انگلیسی</option><option value="keep">ارقام اصلی</option></select></nav>
+<section><label for="out">متن ویرایش‌شده</label>
+<textarea readonly id="out" rows="4" placeholder="نتیجه اینجا نمایش داده می‌شود"></textarea>
+<footer><small id="status" role="status"></small><button id="copy">کپی متن</button></footer></section>
+</main>
+<script>
+function clean(text,letters,spaces,digits){
+  if(letters) text=text.replace(/ي/g,'ی').replace(/ك/g,'ک');
+  if(spaces) text=text.replace(/ +/g,' ').replace(/^ | $/gm,'');
+  if(digits==='keep') return text;
+  const alphabet=digits==='fa'?'۰۱۲۳۴۵۶۷۸۹':'0123456789';
+  return text.replace(/[0-9۰-۹٠-٩]/g,d=>alphabet[d.charCodeAt(0)%16]);
+}
+const el=id=>document.getElementById(id);
+function update(){
+  const s=el('src').value;
+  el('out').value=clean(s,el('letters').checked,el('spaces').checked,el('digits').value);
+  el('count').textContent=(s.match(/\S+/g)||[]).length.toLocaleString('fa')+' واژه';
+  el('status').textContent='';
+  el('copy').disabled=!el('out').value;
+}
+document.addEventListener('input',update);
+el('digits').onchange=update;
+el('sample').onclick=()=>{el('src').value='يك  كتاب  فارسی با 120 صفحه و ٣ فصل';update()};
+el('clear').onclick=()=>{el('src').value='';update();el('src').focus()};
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(el('out').value);el('status').textContent='کپی شد'}
+  catch{el('out').focus();el('out').select();el('status').textContent='گزینهٔ Copy را بزنید'}
+};
+update();
+</script></html>
